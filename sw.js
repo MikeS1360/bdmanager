@@ -1,47 +1,38 @@
-/* BD Manager mobile : fonctionne hors ligne. Changer VERSION à chaque mise en ligne d'une nouvelle version. */
-const VERSION = "bdman-mobile-v1";
-const LOCAL = ["./", "index.html", "styles.css", "logic.js", "db.js", "app.js", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "demo.db"];
-const CDN = ["https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/sql-wasm.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/sql-wasm.wasm"];
+// Company: Keyes Belgium
+// Offline: the whole app is stored at once. Change VERSION each time a file changes.
+const VERSION = "bdman-v17-2";
+const THEMES = { steampunk: ["dial.webp", "steel.jpg", "steel2.jpg"], neotokyo: [], grimoire: ["dial.webp", "leather.jpg", "leather2.jpg"], atomique: ["dial.webp"] };
+const FONTS = ["NewRocker-Regular", "BDManGear-Regular", "BDManGear-Bold", "NeoTitle", "Neo-Regular", "Neo-Bold", "RuneTitle", "Rune-Regular", "Rune-Bold",
+  "AtomTitle", "Atom-Regular", "Atom-Bold"];
+const FILES = ["./", "mobile.css", "calc.js", "titles.js", "library.js", "store.js", "sql/sql-wasm.js", "sql/sql-wasm.wasm", "mobile.js", "manifest.webmanifest", "demo.json", "icons/icon-192.png", "icons/icon-512.png",
+  "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", ...FONTS.map(f => `fonts/${f}.woff2`),
+  ...Object.entries(THEMES).flatMap(([t, more]) => ["bg.jpg", "digits.webp", "logo.webp", "bulb0.webp", "bulb1.webp", ...more].map(f => `themes/${t}/${f}`))];
 
-self.addEventListener("install", e => {
-  e.waitUntil((async () => {
-    const c = await caches.open(VERSION);
-    await c.addAll(LOCAL);
-    await Promise.all(CDN.map(u => c.add(new Request(u, { mode: "cors" })).catch(() => null)));
-  })());
-});
+self.addEventListener("install", e => e.waitUntil((async () => {
+  const c = await caches.open(VERSION);
+  await c.addAll(FILES.map(f => new Request(f, { cache: "reload" })));     // all or nothing: never two versions mixed
+  await self.skipWaiting();
+})()));
 
-self.addEventListener("activate", e => {
-  e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== VERSION) await caches.delete(k);
-    await self.clients.claim();
-  })());
-});
-
-self.addEventListener("message", e => { if (e.data === "skipWaiting") self.skipWaiting(); });
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k !== VERSION && k !== "inbox") await caches.delete(k);
+  await self.clients.claim();
+})()));
 
 self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  const sameOrigin = url.origin === self.location.origin;
-  const isStatic = url.hostname === "cdnjs.cloudflare.com" || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
-  if (!sameOrigin && !isStatic) return;
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  if (e.request.method === "POST" && url.pathname.endsWith("/recevoir")) {
+    e.respondWith((async () => {
+      const f = (await e.request.formData()).get("file");
+      if (f) await (await caches.open("inbox")).put("file", new Response(f));
+      return Response.redirect("./?recu=1#qg", 303);
+    })());
+    return;
+  }
+  if (e.request.method !== "GET") return;
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
-    if (req.mode === "navigate") {
-      // la page : réseau d'abord (pour les mises à jour), cache si hors ligne
-      try { const r = await fetch(req); if (r.ok) c.put("index.html", r.clone()); return r; }
-      catch (_) { return (await c.match("index.html")) || (await c.match("./")) || Response.error(); }
-    }
-    const hit = await c.match(req, { ignoreSearch: sameOrigin });
-    if (hit) return hit;
-    try {
-      const r = await fetch(req);
-      if (r.ok || r.type === "opaque") c.put(req, r.clone());
-      return r;
-    } catch (_) { return Response.error(); }
+    return (await c.match(e.request.mode === "navigate" ? "./" : e.request, { ignoreSearch: true })) || fetch(e.request);
   })());
 });

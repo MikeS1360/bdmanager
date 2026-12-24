@@ -1,61 +1,39 @@
-# BD Manager mobile
+# BDMan sur le téléphone
 
-Web app installable (PWA) pour Android, compagnon de BDManager PC (V130).
-Elle ouvre **le même fichier `books.db`** que l'appli PC, le garde sur le téléphone et marche hors ligne.
-Aucune donnée n'est envoyée sur Internet. Le dépôt ne contient pas ta base, seulement une démo inventée (`demo.db`).
+Appli web installable (Android), **en consultation seule**. Elle ouvre le `books.db`
+de BDMan (PC, VT17) sans jamais y toucher. Aucune donnée n'est envoyée sur Internet. Le dépôt ne contient que des données de démo inventées.
 
-## Mettre en ligne sur GitHub Pages (une fois, environ 5 minutes)
-
-1. Sur github.com : bouton **New** (nouveau dépôt). Nom : `bdmanager-mobile`. Visibilité : **Public**
-   (GitHub Pages gratuit l'exige ; ta base n'y est pas). Ne coche rien d'autre, puis **Create repository**.
-2. Dans le dépôt vide : lien **uploading an existing file**. Glisse **tout le contenu** du dossier
-   `bdman-mobile` (les fichiers ET le dossier `icons`, pas le dossier lui-même). Puis **Commit changes**.
-3. **Settings > Pages** : sous « Build and deployment », Source = **Deploy from a branch**,
-   Branch = **main**, dossier **/ (root)**, puis **Save**.
-4. Une à deux minutes plus tard, l'adresse apparaît en haut de la page Pages :
-   `https://TON-PSEUDO.github.io/bdmanager-mobile/`
-
-## Installer sur le téléphone
-
-1. Ouvre l'adresse dans **Chrome** sur Android.
-2. Menu **⋮ > Installer l'application** (ou le bouton « Installer » de l'onglet Données).
-3. L'icône BD apparaît sur l'écran d'accueil. Après la première ouverture, l'appli marche sans Internet.
-
-## Aller-retour avec le PC
-
-Règle : on ne modifie les BD qu'à un seul endroit à la fois. Le fichier qui arrive remplace l'autre en entier.
-
-**PC → téléphone**
-1. Ferme BDManager sur le PC.
-2. Envoie `BDData/books.db` sur le téléphone (Google Drive, câble USB, e-mail…).
-3. Appli mobile > Données > **Importer un books.db du PC**.
-
-**Téléphone → PC**
-1. Appli mobile > Données > **Exporter pour le PC** : `books_AAAAMMJJ_HHMMSS_mobile.db` arrive dans Téléchargements.
-2. Copie ce fichier dans `BDData/backup_data` sur le PC.
-3. BDManager > **♻️ Restaurer** (PIN) > choisis le fichier `…_mobile.db`.
-   BDManager copie d'abord ta base actuelle en « avant restauration » : rien n'est perdu.
-
-## Ce qui est sur le téléphone, et ce qui reste sur le PC
-
-| Sur le téléphone | Reste sur le PC |
+| Onglet | Contenu |
 |---|---|
-| Quartier Général : NOMBRE-LU, LU-TOTAL, période en cours, projection, record | Clôture d'année / nouvelle période (PIN) |
-| Challenge 10 000 (routes, date d'arrivée), feu d'artifice à chaque centaine | Synchro des dossiers, Doublons, Analyse (accès aux disques) |
-| Les 4 listes : recherche, filtres, ajout, édition, suppression, « +1 tome » | Mesure Stats Advanced (comptage des dossiers) |
-| Migrations ONE-SHOT → DYPTIQUE → SÉRIE, avertissements (baisse des stats, doublon) | Export Excel, Résumé PDF, backups automatiques |
-| Catégories (stats, ajout, renommage), Tâches, Idées/Bugs | Versioning |
-| Stats Advanced en lecture, journal des modifs, annulation, export/import | |
+| QG | Lu total et Nombre lu, objectif et date d'arrivée, période en cours, années de lecture, BD en cours |
+| Mes BD | Recherche dans tout : lues, à lire, gardées. Fiche avec tomes lus, sur disque, parus, note des lecteurs |
+| À trouver | Suites sorties des séries gardées, tomes manquants de la collection, liste à partager |
+| Quoi lire | La machine à BD et le classement |
+| Stats | Catégories, années, pile à lire, part gardée |
 
-## Mettre à jour l'appli
+## Mettre les données à jour
 
-Remplace les fichiers dans le dépôt GitHub et change `VERSION` dans `sw.js` (ex. `bdman-mobile-v2`).
-Le téléphone propose « Mettre à jour » dans l'onglet Données.
+1. PC : ferme BDMan, pour que le fichier soit complet.
+2. Envoie `BDData/books.db` sur le téléphone : Google Drive, câble ou mail.
+3. Téléphone : touche la date en haut à droite, puis **Ouvrir books.db**.
+   Une fois l'appli installée, tu peux aussi partager le fichier depuis Drive ou Gmail vers BDMan.
+
+## Remplacer l'ancienne version sur GitHub
+
+1. Dans le dépôt : **Add file > Upload files**, glisse tout le contenu du zip (fichiers et dossiers `fonts`, `icons`, `sql`, `themes`), puis **Commit changes**.
+2. Supprime les fichiers de l'ancienne version, devenus inutiles : `app.js`, `db.js`, `logic.js`, `styles.css`, `demo.db`.
+3. Une à deux minutes plus tard, ferme et rouvre l'appli sur le téléphone avec Internet.
+
+Première installation : **Settings > Pages**, Source = Deploy from a branch, Branch = main, dossier / (root). Puis ouvre l'adresse
+dans Chrome sur le téléphone, menu **⋮ > Installer l'application**.
 
 ## Fichiers
 
-- `index.html`, `styles.css`, `app.js` : interface
-- `logic.js` : calculs repris de `core/stats_logic.py` et `core/challenge_logic.py` (vérifiés identiques au Python)
-- `db.js` : lecture/écriture du books.db (sql.js) et stockage sur le téléphone (IndexedDB)
-- `sw.js`, `manifest.webmanifest`, `icons/` : installation et hors ligne
-- `demo.db` : données inventées pour essayer
+- `index.html`, `mobile.css`, `mobile.js` : écrans et thèmes
+- `calc.js` : calculs des périodes, mêmes règles que `core/stats_logic.py` et `core/challenge_logic.py`
+- `titles.js`, `library.js` : rapprochement entre les BD, les dossiers et Bedetheque, porté de `core/bdt/bd_titles.py`,
+  `core/bdt/bd_core.py`, `core/crosscheck.py` et `core/stats_adv_insights.py`. **Si une règle change sur le PC, la changer aussi ici.**
+- `store.js` : lecture de `books.db` et stockage sur le téléphone
+- `sql/` : sql.js 1.17.0, lecteur SQLite (licence MIT)
+- `sw.js` : hors ligne. **Changer `VERSION` à chaque modification d'un fichier.**
+- `themes/`, `fonts/` : visuels des quatre thèmes (polices sous licence OFL, voir `fonts/OFL-*.txt`)
