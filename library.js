@@ -58,6 +58,7 @@
     const present = !!scan?.folders.length, places = new Set(present ? (scan.places?.length ? scan.places : [scope]) : []);
     let owned = present ? Math.max(scan.files - scan.extras, 0) || scan.files : row.possedes;
     s.folder_missing = scan !== null && !present;
+    s.present = present;
     s.only_t1 = places.size === 1 && places.has(ONLY_T1) && scope === UNREAD;
     s.gone = scope === READ && s.folder_missing;
     let tomes = new Set(present ? scan.tomes : []), reliable = present && !!scan.reliable;
@@ -220,7 +221,9 @@
     const series = loadLibrary(q, has, now.getFullYear());
     const forced = Object.fromEntries(SCOPES.map(s => { const t = s ? `manual_matches_${s}` : "manual_matches"; return [s, new Map(has(t) ? q(`SELECT * FROM ${t}`).map(r => [r.source_key, r.target_key]) : [])]; }));
     const { ofBook, used } = link(books, series, new Map(has("book_links") ? q("SELECT * FROM book_links").map(r => [r.book_id, r.bdt_id]) : []), forced);
-    const shown = series.filter(s => !s.gone || used.has(s)), at = new Map(shown.map((s, i) => [s, i])), bookAt = new Map(books.map((b, i) => [b.id, i]));
+    // like the PC: only the series of the three reference folders, plus those tied to a book
+    const kept = series.some(s => s.present) ? series.filter(s => s.present) : series, inside = new Set(kept);
+    const shown = series.filter(s => inside.has(s) || used.has(s)), at = new Map(shown.map((s, i) => [s, i])), bookAt = new Map(books.map((b, i) => [b.id, i]));
     const found = setting("suites_found", {}) || {};
     const pending = books.filter(b => ofBook.has(b.id) && hasSequel(b, ofBook.get(b.id))).map(b => [b, ofBook.get(b.id)])
       .sort(([a, s], [b, t]) => (t.year || 0) - (s.year || 0) || cmp(low(a), low(b))).filter(([b, s]) => (found[b.id] || 0) < s.official);
@@ -238,7 +241,7 @@
         miss: s.complete !== false ? null : s.missing.length && s.missing.length === s.missing_count ? tomeList(s.missing) : `${s.missing_count} tome${s.missing_count > 1 ? "s" : ""}`,
       })),
       sequels: pending.map(([b, s]) => ({ b: bookAt.get(b.id), x: at.get(s), t: tomeList(range(b.lu + 1, s.official)), n: s.official - b.lu, y: s.year })),
-      picks: candidates(books, rankToRead(series), used).map(c => ({ x: at.get(c.s), ...(c.cat && { c: c.cat }), fin: c.s.state === FINISHED, ...(c.kept !== null && { k: round(c.kept, 3) }) })),
+      picks: candidates(books, rankToRead(kept), used).map(c => ({ x: at.get(c.s), ...(c.cat && { c: c.cat }), fin: c.s.state === FINISHED, ...(c.kept !== null && { k: round(c.kept, 3) }) })),
       stats, adv: adv.map(e => [e.ym, e.done_keep, e.to_read]), pile,
     };
   }

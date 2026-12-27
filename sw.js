@@ -1,8 +1,8 @@
 // Company: Keyes Belgium
 // Offline: the whole app is stored at once. Change VERSION each time a file changes.
-const VERSION = "bdman-v17-2";
-const THEMES = { steampunk: ["dial.webp", "steel.jpg", "steel2.jpg"], neotokyo: [], grimoire: ["dial.webp", "leather.jpg", "leather2.jpg"], atomique: ["dial.webp"] };
-const FONTS = ["NewRocker-Regular", "BDManGear-Regular", "BDManGear-Bold", "NeoTitle", "Neo-Regular", "Neo-Bold", "RuneTitle", "Rune-Regular", "Rune-Bold",
+const VERSION = "bdman-v18-1";
+const THEMES = { steampunk: ["dial.webp", "steel.jpg", "steel2.jpg"], neotokyo: [], kaboum: ["dial.webp"], atomique: ["dial.webp"] };
+const FONTS = ["NewRocker-Regular", "BDManGear-Regular", "BDManGear-Bold", "NeoTitle", "Neo-Regular", "Neo-Bold", "KabTitle", "Kab-Regular", "Kab-Bold",
   "AtomTitle", "Atom-Regular", "Atom-Bold"];
 const FILES = ["./", "mobile.css", "calc.js", "titles.js", "library.js", "store.js", "sql/sql-wasm.js", "sql/sql-wasm.wasm", "mobile.js", "manifest.webmanifest", "demo.json", "icons/icon-192.png", "icons/icon-512.png",
   "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", ...FONTS.map(f => `fonts/${f}.woff2`),

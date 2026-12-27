@@ -10,7 +10,7 @@ const many = (n, one, more = one + "s") => `${n0(n)} ${n > 1 ? more : one}`;
 const TABS = ["qg", "bd", "find", "pick", "stats"];
 const THEMES = {
   steampunk: ["Steampunk", "Pleine vapeur !", "#0B0D10"], neotokyo: ["Neo-Tokyo", "Connexion !", "#090A10"],
-  grimoire: ["Grimoire", "Abracadabra !", "#100A0B"], atomique: ["Atomique", "Mise à feu !", "#0A1414"],
+  kaboum: ["Kaboum", "Kaboum !", "#0B0A0F"], atomique: ["Atomique", "Mise à feu !", "#0A1414"],
 };
 const PAGE = 60;
 const S = {
@@ -22,6 +22,7 @@ const S = {
 // ------------------------------------------------------------------ data
 function use(d) {
   S.d = d;
+  if (d.theme === "grimoire") d.theme = "kaboum";      // replaced in V230
   const lu = d.books.reduce((s, b) => s + (b.lu || 0), 0), lt = d.books.reduce((s, b) => s + (b.lt || 0), 0);
   const stats = d.stats.map(s => ({ ...s }));
   if (stats.length) {
@@ -73,7 +74,6 @@ function gauge(value, average, record) {
   const top = Math.max(4, Math.ceil(Math.max(value, record) + 1)), th = document.documentElement.dataset.theme;
   const at = (r, v) => { const a = (225 - 270 * Math.min(1, v / top)) * Math.PI / 180; return [86 + Math.cos(a) * r, 86 - Math.sin(a) * r].map(x => x.toFixed(1)); };
   const arc = (r, a, b, c) => { const p = at(r, a), q = at(r, b); return `<path class="${c}" d="M${p} A${r} ${r} 0 ${(b - a) / top * 270 > 180 ? 1 : 0} 1 ${q}"/>`; };
-  const roman = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
   let g = "";
   if (th === "neotokyo") {
     for (let i = 0; i < 45; i++) { const v = (i + .5) / 45 * top; g += `<path class="led ${v <= value ? "on" : v < average ? "low" : v < record ? "mid" : "high"}" d="M${at(60, v)} L${at(73, v)}"/>`; }
@@ -81,12 +81,12 @@ function gauge(value, average, record) {
     g = arc(65, 0, average, "z low") + arc(65, average, record, "z mid") + arc(65, record, top, "z high");
     for (let k = 0; k <= top * 2; k++) g += `<path class="tick" d="M${at(60, k / 2)} L${at(k % 2 ? 55 : 51, k / 2)}"/>`;
   }
-  for (let k = 0; k <= top; k++) { const [x, y] = at(th === "neotokyo" ? 47 : 41, k); g += `<text x="${x}" y="${y}" dy=".36em">${th === "grimoire" ? roman[k] ?? k : k}</text>`; }
+  for (let k = 0; k <= top; k++) { const [x, y] = at(th === "neotokyo" ? 47 : 41, k); g += `<text x="${x}" y="${y}" dy=".36em">${k}</text>`; }
   const turn = -135 + 270 * Math.min(1, value / top);
   return `<svg class="gauge" viewBox="0 0 172 172" role="img" aria-label="${n1(value)} par jour, moyenne ${n1(average)}, record ${n1(record)}">${g}
     <text class="unit" x="86" y="121">par jour</text><text class="val" x="86" y="${th === "neotokyo" ? 98 : 141}">${n1(value)}</text>
-    ${th === "neotokyo" ? "" : `<g class="needle" style="--a:${turn.toFixed(1)}deg">${th === "grimoire"
-      ? `<path class="blade" d="M82.5 82V38l3.5-12 3.5 12v44z"/><path class="hilt" d="M76 82h20v4H88v10h-4V86h-8z"/><circle class="hilt" cx="86" cy="99" r="4"/>`
+    ${th === "neotokyo" ? "" : `<g class="needle" style="--a:${turn.toFixed(1)}deg">${th === "kaboum"
+      ? `<path class="spring" d="M86 82l5-4-10-4 10-4-10-4 10-4-10-4 5-3"/><rect class="cuff" x="80" y="46" width="12" height="7" rx="1.5"/><path class="glove" d="M77 47V34a9 9 0 0 1 18 0v2a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4z"/><circle class="hub" cx="86" cy="86" r="7"/>`
       : `<path class="hand" d="M86 100V28"/><circle class="hub" cx="86" cy="86" r="8"/>`}</g>`}</svg>`;
 }
 
@@ -451,6 +451,7 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.inst
   try {
     await checkOld();
     S.theme = await Store.get("theme") || "auto";
+    if (S.theme === "grimoire") S.theme = "kaboum";
     const f = await Store.get("file");
     if (f) { use(JSON.parse(f.text)); Object.assign(S, { demo: f.demo, opened: f.opened }); }
   } catch (e) { toast(e.message || "Données du téléphone illisibles, rouvre books.db."); }
